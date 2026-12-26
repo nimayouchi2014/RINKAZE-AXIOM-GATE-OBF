@@ -1,8 +1,18 @@
 export default async function handler(req, res) {
   const id = req.query.id || 'RZK-LOOP';
-  const key = req.query.k || '';
-  const FB = 'https://rinkaze-obf-db-default-rtdb.asia-southeast1.firebasedatabase.app';
+  let key = req.query.k || '';
+  // POST body se key nikalo - URL me key nahi hogi
+  try {
+    let body = req.body;
+    if (typeof body === 'string') {
+      if (body.startsWith('k=')) key = body.slice(2);
+      else { try { key = JSON.parse(body).k || key; } catch(e){} }
+    } else if (body && body.k) {
+      key = body.k;
+    }
+  } catch(e) {}
 
+  const FB = 'https://rinkaze-obf-db-default-rtdb.asia-southeast1.firebasedatabase.app';
   if (key) {
     try {
       const r = await fetch(FB + '/gates/' + id + '.json');
@@ -11,7 +21,7 @@ export default async function handler(req, res) {
         res.setHeader('Content-Type', 'text/plain');
         return res.send(data.code);
       }
-    } catch (e) {}
+    } catch(e) {}
   }
 
   const newId = 'RZK-' + Math.random().toString(36).slice(2, 7).toUpperCase();
