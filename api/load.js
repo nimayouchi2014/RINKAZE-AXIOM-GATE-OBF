@@ -1,11 +1,17 @@
-export default function handler(req, res) {
+export default async function handler(req, res) {
   const id = req.query.id || 'RZK-LOOP';
   const key = req.query.k || '';
+  const FB = 'https://rinkaze-obf-db-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-  if (key === 'Princetuktuk78620132014') {
-    const real = `loadstring(game:HttpGet("https://cdn.luaprotect.dev/u/b38034/njORR0rWavvvBnUO"))()`;
-    res.setHeader('Content-Type', 'text/plain');
-    return res.send(real);
+  if (key) {
+    try {
+      const r = await fetch(FB + '/gates/' + id + '.json');
+      const data = await r.json();
+      if (data && data.key === key && data.code) {
+        res.setHeader('Content-Type', 'text/plain');
+        return res.send(data.code);
+      }
+    } catch (e) {}
   }
 
   const newId = 'RZK-' + Math.random().toString(36).slice(2, 7).toUpperCase();
